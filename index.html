@@ -2,22 +2,27 @@
 <html lang="hu">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mátrix Űrsikló - Panoráma Galaktikus Küldetés</title>
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       background-color: #02040a;
       color: #00ffcc;
       font-family: 'Courier New', Courier, monospace;
       text-align: center;
       margin: 0;
-      padding: 5px;
+      padding: 8px;
       overflow-x: hidden;
-      overflow-y: hidden;
+      min-height: 100vh;
     }
 
     h1 {
-      font-size: 1.1rem;
-      margin: 4px 0;
+      font-size: clamp(0.95rem, 2.2vw, 1.2rem);
+      margin: 4px 0 8px 0;
       color: #00ffff;
       text-shadow: 0 0 10px rgba(0,255,255,0.7);
     }
@@ -28,11 +33,15 @@
       justify-content: center;
       align-items: flex-start;
       gap: 15px;
-      max-width: 1350px;
+      max-width: 1360px;
       margin: 0 auto;
     }
 
     .cockpit-frame {
+      flex: 1 1 auto;
+      min-width: 0;
+      max-width: 1110px;
+      width: 100%;
       background: radial-gradient(circle, #0c1b2a 0%, #02040a 100%);
       border: 3px solid #00ffcc;
       border-radius: 15px;
@@ -48,7 +57,7 @@
       border-radius: 6px;
       padding: 6px;
       margin-bottom: 8px;
-      font-size: 0.8rem;
+      font-size: clamp(0.75rem, 1.5vw, 0.85rem);
     }
 
     .stats span {
@@ -58,8 +67,9 @@
 
     .windshield {
       position: relative;
-      width: 1080px;
-      height: 540px;
+      width: 100%;
+      max-width: 1080px;
+      aspect-ratio: 2 / 1;
       margin: 0 auto;
       background: #000;
       border: 3px solid rgba(0, 255, 204, 0.9);
@@ -70,13 +80,16 @@
 
     #flightCanvas {
       display: block;
+      width: 100%;
+      height: 100%;
       background: radial-gradient(circle at center, #15002b 0%, #02040a 100%);
     }
 
     #endGameOverlay {
       position: absolute;
-      top: 0; left: 0;
-      width: 1080px; height: 540px;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       background: radial-gradient(circle, rgba(0,255,255,0.25) 0%, rgba(2,4,10,0.92) 70%);
       display: none;
       flex-direction: column;
@@ -87,21 +100,22 @@
     }
 
     #endGameText {
-      font-size: 4rem;
+      font-size: clamp(1.6rem, 5vw, 4rem);
       font-weight: bold;
       color: #ffffff;
       text-transform: uppercase;
       text-shadow: 0 0 20px #00ffff, 0 0 40px #ff00ff, 0 0 60px #00ffcc;
       animation: pulseGlow 1.5s infinite alternate;
-      margin-bottom: 20px;
+      margin-bottom: 12px;
       line-height: 1.1;
-      padding: 20px;
+      padding: 10px;
     }
 
     #endGameSub {
-      font-size: 1.5rem;
+      font-size: clamp(0.85rem, 2vw, 1.5rem);
       color: #00ffcc;
       animation: textPulse 1s infinite alternate;
+      padding: 0 12px;
     }
 
     @keyframes pulseGlow {
@@ -131,6 +145,7 @@
       border-radius: 6px;
       cursor: pointer;
       user-select: none;
+      touch-action: manipulation;
     }
 
     .control-btn:active {
@@ -154,7 +169,7 @@
     }
 
     .external-vitrine {
-      width: 220px;
+      flex: 0 0 220px;
       background: rgba(10, 20, 35, 0.95);
       border: 2px dashed #ff00ff;
       border-radius: 12px;
@@ -174,7 +189,7 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 6px;
-      min-height: 150px;
+      min-height: 120px;
       align-content: start;
     }
 
@@ -186,6 +201,24 @@
       text-align: center;
       font-size: 1.2rem;
       box-shadow: 0 0 6px rgba(0,255,204,0.3);
+    }
+
+    @media (max-width: 900px) {
+      .cockpit-container {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .external-vitrine {
+        flex: none;
+        width: 100%;
+        max-width: 520px;
+      }
+
+      #plushieShelf {
+        grid-template-columns: repeat(5, 1fr);
+        min-height: auto;
+      }
     }
   </style>
 </head>
@@ -626,7 +659,10 @@
 
     function resetGameData() {
       if (confirm("Biztosan nullázod a repülési naplót?")) {
-        localStorage.clear();
+        localStorage.removeItem('matrix_score');
+        localStorage.removeItem('matrix_steps');
+        localStorage.removeItem('matrix_level');
+        localStorage.removeItem('matrix_plushies');
         score = 0; steps = 0; level = 1; plushies = [];
         isGameOver = false;
         document.getElementById('endGameOverlay').style.display = 'none';
